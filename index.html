@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>SheSafe Verify Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF2EF; --surface:#FFFFFF; --surface2:#F3F8F5; --ink:#10201C; --muted:#54685F;
+  --line:#D7E1DB; --teal:#0B7A67; --teal-dark:#06473B; --teal-soft:#DDF0EA;
+  --coral:#D94F30; --coral-soft:#FBE7E0; --amber:#9A6706; --amber-soft:#FBF0D7;
+  --green:#147A43; --green-soft:#E0F2E6; --ai:#6547C9; --ai-soft:#ECE7FB;
+  --shadow:0 10px 30px rgba(16,32,28,.10); --radius:18px;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0A1412; --surface:#12201C; --surface2:#172923; --ink:#EAF3F0; --muted:#A3B8B0;
+    --line:#263D36; --teal:#2FB79C; --teal-dark:#0B3D33; --teal-soft:#173A32;
+    --coral:#FF8A6B; --coral-soft:#3B241D; --amber:#E9B44C; --amber-soft:#382E16;
+    --green:#4CC47E; --green-soft:#173325; --ai:#B39DFF; --ai-soft:#2A2147;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Manrope",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+h1,h2,h3{font-family:"Bricolage Grotesque","Manrope",sans-serif;margin:0;line-height:1.08}
+p{margin:0}
+.mono{font-family:"IBM Plex Mono",monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 56px}
+
+/* Product bar */
+.bar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{display:flex;min-width:0;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:19px;letter-spacing:-.01em}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:var(--teal);display:grid;place-items:center;flex:none}
+.logo small{display:block;font-family:"Manrope",sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+@media(max-width:560px){.logo{font-size:16.5px}.logo small{font-size:8.5px;letter-spacing:.1em}.demo-badge{font-size:10px;padding:6px 9px}}
+.demo-badge{margin-left:auto;background:var(--amber-soft);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);
+  font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border-radius:999px;white-space:nowrap}
+
+/* Hero */
+.hero{margin-top:18px;border-radius:26px;overflow:hidden;background:linear-gradient(135deg,#06473B 0%,#0B7A67 62%,#128A6E 100%);
+  color:#fff;padding:30px 26px 26px;position:relative}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+  background-image:radial-gradient(circle at 1px 1px,#fff 1px,transparent 0);background-size:22px 22px}
+.hero>*{position:relative;z-index:1}
+.hero .kicker{font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#BFE9DC}
+.hero h1{font-size:clamp(30px,6vw,52px);font-weight:800;letter-spacing:-.02em;max-width:15ch;margin:10px 0 12px}
+.hero h1 em{font-style:normal;color:#FFD9A8}
+.hero p{max-width:62ch;color:#E3F3EE;font-size:16px;line-height:1.55}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{border:none;border-radius:12px;padding:12px 18px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px;transition:transform .15s ease,opacity .15s ease}
+.btn:active{transform:scale(.98)}
+.btn-white{background:#fff;color:#06473B}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-soft{background:var(--teal-soft);color:var(--teal-dark)}
+@media (prefers-color-scheme:dark){.btn-soft{color:var(--teal)}}
+.btn[disabled]{opacity:.55;cursor:wait}
+.hero-note{margin-top:14px;font-size:13px;color:#CDEAE1;display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+
+/* Evidence strip */
+.evidence{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.evidence .big{font-family:"Bricolage Grotesque",sans-serif;font-size:44px;font-weight:800;color:var(--teal);line-height:1;white-space:nowrap}
+.evidence .big small{display:block;font-family:"Manrope",sans-serif;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.evidence p{font-size:14.5px;line-height:1.55;color:var(--ink)}
+.evidence p b{color:var(--teal)}
+@media(max-width:560px){.evidence{grid-template-columns:1fr;gap:10px}}
+
+/* Tabs */
+.tabs{position:sticky;top:55px;z-index:30;display:flex;gap:6px;margin:22px 0 16px;padding:6px;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.tabs button{flex:1;border:none;background:transparent;color:var(--muted);font-weight:800;font-size:14.5px;
+  padding:11px 6px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:7px}
+.tabs button[aria-selected="true"]{background:var(--teal);color:#fff}
+.tabs .count{background:color-mix(in srgb,currentColor 18%,transparent);border-radius:999px;padding:1px 8px;font-size:12px}
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:9px 15px;font-weight:700;font-size:13.5px;display:inline-flex;gap:7px;align-items:center}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{opacity:.65;font-size:12px}
+
+/* Map + list layout */
+.fac-layout{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:900px){.fac-layout{grid-template-columns:400px 1fr;align-items:start}.map-card{position:sticky;top:128px}}
+.map-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.map-head{padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.map-head h2{font-size:18px}
+.map-head span{font-size:12px;color:var(--muted);font-weight:700;text-align:right}
+.map{position:relative;height:320px;background:
+  linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px),var(--surface2);
+  background-size:34px 34px,34px 34px,100% 100%}
+.map svg.river{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);background:none;border:none;padding:4px;min-height:36px;z-index:2}
+.pin .dot{width:26px;height:26px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;
+  border:2.5px solid var(--surface);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.pin .dot i{transform:rotate(45deg);font-style:normal;color:#fff;font-size:11px;font-weight:800}
+.pin.safe .dot{background:var(--green)} .pin.attention .dot{background:var(--coral)} .pin.overdue .dot{background:var(--amber)}
+.pin .tip{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.pin:hover .tip,.pin:focus-visible .tip{opacity:1}
+.map-legend{display:flex;gap:16px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--muted)}
+.map-legend i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+.cards{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px) and (max-width:899px){.cards{grid-template-columns:1fr 1fr}}
+.fac-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:left;width:100%;color:var(--ink)}
+.fac-card:hover{border-color:var(--teal)}
+.fac-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.fac-card h3{font-size:18px;letter-spacing:-.01em}
+.fac-meta{color:var(--muted);font-size:13px;font-weight:600;margin-top:3px;line-height:1.45}
+.pill{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:5px 10px;border-radius:999px;white-space:nowrap;flex:none}
+.pill.safe{background:var(--green-soft);color:var(--green)}
+.pill.attention{background:var(--coral-soft);color:var(--coral)}
+.pill.overdue{background:var(--amber-soft);color:var(--amber)}
+.pill.pending{background:var(--ai-soft);color:var(--ai)}
+.checks{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;padding:6px 10px;border-radius:9px}
+.check.pass{background:var(--green-soft);color:var(--green)}
+.check.fail{background:var(--coral-soft);color:var(--coral)}
+.fresh-row{display:flex;align-items:center;gap:12px;border-top:1px dashed var(--line);padding-top:12px}
+.fresh-bar{flex:1;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;border:1px solid var(--line)}
+.fresh-bar i{display:block;height:100%;border-radius:99px;background:var(--teal);transition:width .6s ease}
+.fresh-bar.low i{background:var(--amber)} .fresh-bar.crit i{background:var(--coral)}
+.fresh-num{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px;white-space:nowrap}
+.fresh-when{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted);font-weight:600}
+
+/* Detail sheet */
+.sheet-back{position:fixed;inset:0;background:rgba(8,20,17,.55);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.sheet-back.open{display:flex}
+.sheet{background:var(--surface);color:var(--ink);width:100%;max-width:640px;max-height:92vh;overflow:auto;
+  border-radius:24px 24px 0 0;padding:22px 20px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.sheet-back{align-items:center;padding:20px}.sheet{border-radius:24px}}
+.sheet h2{font-size:26px;letter-spacing:-.01em;padding-right:44px}
+.sheet .close{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+  background:var(--surface2);color:var(--ink);font-size:18px;display:grid;place-items:center}
+.sheet-wrap{position:relative}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.detail-cell{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.detail-cell small{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.detail-cell b{font-size:15px}
+.timeline{margin:6px 0 18px;padding:0;list-style:none}
+.timeline li{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.45}
+.timeline li:last-child{border-bottom:none}
+.timeline .t-dot{width:11px;height:11px;border-radius:50%;background:var(--teal);flex:none;margin-top:5px}
+.timeline .t-dot.bad{background:var(--coral)} .timeline .t-dot.warn{background:var(--amber)}
+.timeline time{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.section-label{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px}
+
+/* Verify flow */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.panel h2{font-size:22px;letter-spacing:-.01em}
+.panel .sub{color:var(--muted);font-size:14.5px;line-height:1.55;margin-top:6px}
+.step{display:flex;gap:14px;margin-top:22px}
+.step-num{width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:14px;
+  display:grid;place-items:center;flex:none;margin-top:2px}
+.step-body{flex:1;min-width:0}
+.step-body h3{font-size:16.5px;margin-bottom:4px}
+.step-body .hint{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:12px}
+select.fac-select{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--surface2);color:var(--ink);font-family:inherit;font-weight:700;font-size:15px;min-height:48px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.preset{border:1.5px dashed var(--line);background:transparent;color:var(--muted);border-radius:999px;
+  padding:8px 13px;font-weight:700;font-size:12.5px}
+.preset:hover{border-color:var(--teal);color:var(--teal)}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:520px){.photo-grid{grid-template-columns:1fr 1fr 1fr;gap:7px}}
+.photo-tile{border:2px solid var(--line);border-radius:14px;background:var(--surface2);padding:0;overflow:hidden;
+  color:var(--ink);text-align:center;position:relative}
+.photo-tile svg.scene{display:block;width:100%;height:auto}
+.photo-tile .cap{display:block;font-size:12px;font-weight:800;padding:8px 4px}
+.photo-tile[aria-pressed="true"]{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.photo-tile .tick{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:var(--teal);
+  color:#fff;display:none;place-items:center;font-size:13px;font-weight:800}
+.photo-tile[aria-pressed="true"] .tick{display:grid}
+.upload-row{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.upload-btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:11px;
+  padding:10px 15px;font-weight:800;font-size:13.5px;display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.upload-name{font-size:13px;color:var(--muted);font-weight:700}
+.preview{margin-top:12px;border-radius:14px;overflow:hidden;border:1px solid var(--line);position:relative;background:var(--surface2)}
+.preview img{display:block;width:100%;max-height:300px;object-fit:cover}
+.preview .scene-wrap svg{display:block;width:100%;height:auto}
+.scanline{position:absolute;left:0;right:0;height:44px;top:-44px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--ai) 45%,transparent),transparent);
+  border-bottom:2px solid var(--ai);opacity:0}
+.preview.scanning .scanline{opacity:1;animation:scan 1.15s ease-in-out infinite alternate}
+@keyframes scan{from{top:-10px}to{top:calc(100% - 34px)}}
+.preview .scan-tag{position:absolute;top:10px;left:10px;background:var(--ai);color:#fff;font-size:11.5px;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;display:none}
+.preview.scanning .scan-tag{display:block}
+.toggle-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.toggle-list{grid-template-columns:1fr}}
+.toggle-row{display:flex;align-items:center;gap:11px;border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;background:var(--surface2)}
+.toggle-row .t-ic{width:36px;height:36px;border-radius:10px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;flex:none}
+.toggle-row b{font-size:14.5px;display:block}
+.toggle-row small{color:var(--muted);font-weight:600;font-size:12px}
+.switch{margin-left:auto;flex:none;width:58px;height:34px;border-radius:999px;border:none;background:var(--coral);
+  position:relative;transition:background .2s;min-height:34px}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+.switch[aria-checked="true"]{background:var(--green)}
+.switch[aria-checked="true"]::after{left:28px}
+.switch-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;width:34px;text-align:right;flex:none}
+.privacy{display:flex;gap:11px;background:var(--ai-soft);border:1px solid color-mix(in srgb,var(--ai) 35%,transparent);
+  border-radius:14px;padding:14px 15px;font-size:13.5px;line-height:1.55;margin-top:18px}
+.privacy b{color:var(--ai)}
+.privacy svg{flex:none;margin-top:2px;color:var(--ai)}
+.run-row{margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.run-row .btn{flex:1;justify-content:center;padding:15px;font-size:16px;min-width:220px}
+.form-error{color:var(--coral);font-weight:800;font-size:13.5px;display:none}
+.form-error.show{display:block}
+
+/* Analysis + results */
+.analysis{display:none;margin-top:18px;border:1.5px solid color-mix(in srgb,var(--ai) 40%,transparent);
+  background:var(--surface2);border-radius:16px;padding:18px}
+.analysis.show{display:block}
+.analysis h3{font-size:17px;display:flex;align-items:center;gap:9px;color:var(--ai)}
+.scan-steps{list-style:none;margin:14px 0 0;padding:0}
+.scan-steps li{display:flex;gap:11px;align-items:center;padding:8px 0;font-size:14.5px;font-weight:600;color:var(--muted)}
+.scan-steps .s-ic{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:12px}
+.scan-steps li.doing{color:var(--ink)}
+.scan-steps li.doing .s-ic{border-color:var(--ai);border-top-color:transparent;animation:spin .7s linear infinite}
+.scan-steps li.done{color:var(--ink)}
+.scan-steps li.done .s-ic{background:var(--green);border-color:var(--green);color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-top:4px}
+.verdict{flex:1;min-width:220px}
+.verdict h3{color:var(--ink);font-size:20px}
+.verdict p{color:var(--muted);font-size:14px;line-height:1.55;margin-top:5px}
+.fresh-jump{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;text-align:center}
+.fresh-jump small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fresh-jump .nums{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:600;margin-top:3px}
+.fresh-jump .nums .new{color:var(--teal)}
+.result-rows{margin-top:16px;display:grid;gap:9px}
+.result-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);
+  border-radius:13px;padding:12px 14px;flex-wrap:wrap}
+.result-row .r-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.result-row.pass .r-ic{background:var(--green-soft);color:var(--green)}
+.result-row.fail .r-ic{background:var(--coral-soft);color:var(--coral)}
+.result-row b{font-size:14.5px}
+.result-row .r-note{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
+.conf{margin-left:auto;display:flex;align-items:center;gap:10px}
+.conf-bar{width:86px;height:7px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+.conf-bar i{display:block;height:100%;background:var(--ai)}
+.conf span{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;white-space:nowrap}
+.queue-state{margin-top:16px;display:flex;gap:12px;align-items:flex-start;background:var(--amber-soft);
+  border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);border-radius:14px;padding:14px 15px;font-size:14px;line-height:1.55}
+.queue-state b{color:var(--amber)}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.result-actions .btn{flex:1;justify-content:center;min-width:180px}
+
+/* Dashboard */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+@media(max-width:640px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.kpi .k-num{font-family:"Bricolage Grotesque",sans-serif;font-size:36px;font-weight:800;line-height:1}
+.kpi .k-label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:7px;line-height:1.4}
+.kpi .k-sub{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:4px}
+.kpi.good .k-num{color:var(--green)} .kpi.bad .k-num{color:var(--coral)} .kpi.warn .k-num{color:var(--amber)} .kpi.ai .k-num{color:var(--ai)}
+.dash-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.dash-grid{grid-template-columns:1fr 1fr;align-items:start}}
+.zone-row{display:grid;grid-template-columns:88px 1fr 64px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:700}
+.zone-row:last-child{border-bottom:none}
+.zone-bar{height:12px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+.zone-bar i{display:block;height:100%;background:var(--teal)}
+.zone-row .z-val{font-family:"IBM Plex Mono",monospace;font-size:12.5px;text-align:right}
+.alert-row{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px dashed var(--line)}
+.alert-row:last-child{border-bottom:none;padding-bottom:2px}
+.alert-row .a-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
+.alert-row.bad .a-ic{background:var(--coral-soft);color:var(--coral)}
+.alert-row.warn .a-ic{background:var(--amber-soft);color:var(--amber)}
+.alert-row.ai .a-ic{background:var(--ai-soft);color:var(--ai)}
+.alert-row b{font-size:14.5px;display:block;line-height:1.35}
+.alert-row small{color:var(--muted);font-weight:600;font-size:12.5px;line-height:1.45;display:block;margin-top:2px}
+.alert-row .a-tag{margin-left:auto;flex:none}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media(max-width:700px){.how{grid-template-columns:1fr}}
+.how .panel{margin:0}
+.how .h-num{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-weight:600;font-size:13px}
+.how h3{font-size:17px;margin:7px 0 6px}
+.how p{color:var(--muted);font-size:13.5px;line-height:1.55}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:13px;line-height:1.65}
+footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <div class="logo">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span>SheSafe Verify<small>Sanitation, verified</small></span>
+    </div>
+    <span class="demo-badge">Demo · Sample data</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="kicker">NeuraViz AI Challenge 2026-27 · Stage 4 final</div>
+    <h1>A toilet on a map is not access. <em>A verified one is.</em></h1>
+    <p>SheSafe Verify checks the four things that decide whether a woman can actually use a public toilet: running water, working light, a lock that closes, and basic cleanliness. Photo evidence is screened by AI, then approved by a human before anything is published.</p>
+    <div class="hero-actions">
+      <button class="btn btn-white" data-goto="verify">Try the verification flow</button>
+      <button class="btn btn-ghost" data-goto="dashboard">See the municipal view</button>
+    </div>
+    <p class="hero-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9" stroke="#BFE9DC" stroke-width="2"/><path d="M12 11v5" stroke="#BFE9DC" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="8" r="1.3" fill="#BFE9DC"/></svg>
+      <span>This is a working demo with sample Kolkata facilities. It does not claim live coverage, and no real facility data is shown.</span>
+    </p>
+  </section>
+
+  <section class="evidence" aria-label="Evidence">
+    <div class="big">1.72<small>Odds ratio</small></div>
+    <p><b>Why water comes first.</b> In a 310-household panel across Kenya, Peru and South Africa, difficulty obtaining water was associated with water-based toilet use at an odds ratio of 1.72. When water is hard to get, the toilet itself stops being usable. SheSafe Verify therefore treats a dry tap as a safety failure, not a minor defect.</p>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Demo views">
+    <button role="tab" aria-selected="true" data-tab="facilities">Facilities <span class="count" id="tabFacCount">8</span></button>
+    <button role="tab" aria-selected="false" data-tab="verify">Verify</button>
+    <button role="tab" aria-selected="false" data-tab="dashboard">Municipal <span class="count" id="tabQueueCount">2</span></button>
+  </nav>
+
+  <!-- FACILITIES -->
+  <section class="view active" id="view-facilities">
+    <div class="filters" id="filters" role="group" aria-label="Filter facilities by status"></div>
+    <div class="fac-layout">
+      <div class="map-card">
+        <div class="map-head"><h2>Kolkata, sample zone</h2><span>Schematic map<br>Sample locations</span></div>
+        <div class="map" id="map">
+          <svg class="river" viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M55,-10 C80,70 35,140 60,215 C78,268 60,300 72,335" stroke="#7FC4B5" stroke-width="17" fill="none" opacity=".45" stroke-linecap="round"/>
+            <path d="M-10,120 C110,105 250,135 410,110" stroke="#B9CFC7" stroke-width="7" fill="none" opacity=".6"/>
+            <path d="M120,-10 C150,90 210,190 205,335" stroke="#B9CFC7" stroke-width="6" fill="none" opacity=".5"/>
+            <path d="M-10,240 C130,225 280,255 410,235" stroke="#B9CFC7" stroke-width="6" fill="none" opacity=".5"/>
+          </svg>
+        </div>
+        <div class="map-legend">
+          <span><i style="background:var(--green)"></i>Verified safe</span>
+          <span><i style="background:var(--coral)"></i>Needs attention</span>
+          <span><i style="background:var(--amber)"></i>Overdue check</span>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <!-- VERIFY -->
+  <section class="view" id="view-verify"></section>
+
+  <!-- DASHBOARD -->
+  <section class="view" id="view-dashboard"></section>
+
+  <footer id="pageFoot"></footer>
+</main>
+
+<div class="sheet-back" id="sheetBack" role="dialog" aria-modal="true" aria-label="Facility detail">
+  <div class="sheet"><div class="sheet-wrap" id="sheetBody"></div></div>
+</div>
+
+<script>
+"use strict";
+/* ---------- Sample data (demo only, no live coverage) ---------- */
+var CHECKS = [
+  {key:"water", label:"Tap water", icon:'<path d="M12 3c3.2 4 6 7.3 6 10.4A6 6 0 0 1 6 13.4C6 10.3 8.8 7 12 3z"/>'},
+  {key:"light", label:"Light", icon:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/>'},
+  {key:"lock", label:"Door lock", icon:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'},
+  {key:"clean", label:"Cleanliness", icon:'<path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>'}
+];
+function icon(path,size){return '<svg width="'+(size||15)+'" height="'+(size||15)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';}
+
+var facilities = [
+  {id:1,name:"Sealdah Station, East Concourse",area:"Sealdah",zone:"Central",type:"Railway station block",x:47,y:34,
+   checks:{water:true,light:true,lock:true,clean:true},freshness:94,hoursAgo:5,open:"5 AM to 11 PM",attendant:"Yes",fee:"Free",
+   history:[["ok","All four checks passed. Published after human review.","5 hours ago"],["ok","Tap washer replaced by maintenance team.","2 days ago"]]},
+  {id:2,name:"Park Street Metro, Gate 2",area:"Park Street",zone:"Central",type:"Metro station block",x:38,y:52,
+   checks:{water:false,light:true,lock:true,clean:true},freshness:61,hoursAgo:19,open:"6 AM to 10 PM",attendant:"Yes",fee:"Rs 5",
+   repair:{issue:"Dry tap, no water flow",hoursOpen:61,sla:48},
+   history:[["bad","Water check failed. Repair ticket raised with metro facility team.","19 hours ago"],["ok","All four checks passed.","4 days ago"]]},
+  {id:3,name:"Gariahat Market, South Block",area:"Gariahat",zone:"South",type:"Market complex block",x:55,y:72,
+   checks:{water:true,light:true,lock:false,clean:true},freshness:72,hoursAgo:11,open:"7 AM to 9 PM",attendant:"No",fee:"Rs 5",
+   repair:{issue:"Cubicle lock broken",hoursOpen:30,sla:48},
+   history:[["bad","Lock check failed on cubicle 3. Repair ticket raised.","11 hours ago"],["warn","Cleanliness borderline, recheck scheduled.","3 days ago"]]},
+  {id:4,name:"College Street, Near Book Market",area:"College Street",zone:"North",type:"Municipal block",x:42,y:22,
+   checks:{water:true,light:false,lock:true,clean:false},freshness:38,hoursAgo:96,open:"6 AM to 10 PM",attendant:"No",fee:"Free",
+   repair:{issue:"Light not working, cleaning overdue",hoursOpen:96,sla:48},
+   history:[["warn","No verification received for 4 days. Marked overdue.","4 days ago"],["bad","Light and cleanliness checks failed.","6 days ago"]]},
+  {id:5,name:"Jadavpur 8B Bus Stand",area:"Jadavpur",zone:"South",type:"Bus terminus block",x:62,y:88,
+   checks:{water:true,light:true,lock:true,clean:true},freshness:88,hoursAgo:9,open:"5 AM to 11 PM",attendant:"Yes",fee:"Rs 5",
+   history:[["ok","All four checks passed. Published after human review.","9 hours ago"],["ok","Deep cleaning completed.","5 days ago"]]},
+  {id:6,name:"Behala Chowrasta, Tram Depot Side",area:"Behala",zone:"South-West",type:"Municipal block",x:22,y:80,
+   checks:{water:false,light:false,lock:true,clean:false},freshness:24,hoursAgo:130,open:"6 AM to 9 PM",attendant:"No",fee:"Free",
+   repair:{issue:"No water, no light, cleaning overdue",hoursOpen:120,sla:48},
+   history:[["warn","No verification received for 5 days. Marked overdue.","5 days ago"],["bad","Water, light and cleanliness checks failed.","7 days ago"]]},
+  {id:7,name:"Dum Dum Metro, Gate 1",area:"Dum Dum",zone:"North",type:"Metro station block",x:40,y:8,
+   checks:{water:true,light:true,lock:true,clean:true},freshness:97,hoursAgo:2,open:"6 AM to 10 PM",attendant:"Yes",fee:"Rs 5",
+   history:[["ok","All four checks passed. Published after human review.","2 hours ago"]]},
+  {id:8,name:"Salt Lake Sector V, College More",area:"Sector V",zone:"East",type:"Municipal block",x:84,y:30,
+   checks:{water:true,light:true,lock:true,clean:false},freshness:79,hoursAgo:14,open:"7 AM to 10 PM",attendant:"Yes",fee:"Rs 10",
+   repair:{issue:"Cleanliness below standard",hoursOpen:14,sla:48},
+   history:[["bad","Cleanliness check failed. Cleaning crew notified.","14 hours ago"],["ok","All four checks passed.","3 days ago"]]}
+];
+var reviewQueue = [
+  {facility:"Gariahat Market, South Block",verdict:"Flagged: lock failure",confidence:91,waiting:"38 min",state:"Awaiting human review"},
+  {facility:"Dum Dum Metro, Gate 1",verdict:"Likely safe: all checks pass",confidence:96,waiting:"12 min",state:"Awaiting human review"}
+];
+var activeFilter = "all";
+
+function statusOf(f){
+  var anyFail = CHECKS.some(function(c){return !f.checks[c.key];});
+  if(anyFail) return "attention";
+  if(f.hoursAgo>72) return "overdue";
+  return "safe";
+}
+function statusLabel(s){return s==="safe"?"Verified safe":s==="attention"?"Needs attention":"Overdue check";}
+function agoText(h){ if(h<1) return "Just now"; if(h<24) return Math.round(h)+"h ago"; return Math.round(h/24)+"d ago"; }
+function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m];});}
+
+/* ---------- Tabs ---------- */
+function showTab(name){
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    b.setAttribute("aria-selected", b.dataset.tab===name ? "true":"false");
+  });
+  document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active");});
+  document.getElementById("view-"+name).classList.add("active");
+}
+document.querySelectorAll(".tabs button").forEach(function(b){
+  b.addEventListener("click",function(){showTab(b.dataset.tab);});
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click",function(){
+    showTab(b.dataset.goto);
+    document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+});
+
+/* ---------- Facilities ---------- */
+var FILTERS=[
+  {key:"all",label:"All facilities"},
+  {key:"safe",label:"Verified safe"},
+  {key:"attention",label:"Needs attention"},
+  {key:"overdue",label:"Overdue check"},
+  {key:"waterfail",label:"No water"}
+];
+function filterCount(key){
+  return facilities.filter(function(f){
+    if(key==="all") return true;
+    if(key==="waterfail") return !f.checks.water;
+    if(key==="overdue") return f.hoursAgo>72;
+    return statusOf(f)===key;
+  }).length;
+}
+function renderFilters(){
+  document.getElementById("filters").innerHTML = FILTERS.map(function(fl){
+    return '<button class="chip" data-filter="'+fl.key+'" aria-pressed="'+(activeFilter===fl.key)+'">'
+      +fl.label+' <span class="n">'+filterCount(fl.key)+'</span></button>';
+  }).join("");
+  document.querySelectorAll("[data-filter]").forEach(function(b){
+    b.addEventListener("click",function(){activeFilter=b.dataset.filter;renderFilters();renderCards();});
+  });
+}
+function checksHtml(f){
+  return CHECKS.map(function(c){
+    var ok=f.checks[c.key];
+    return '<span class="check '+(ok?"pass":"fail")+'">'+icon(c.icon,14)+c.label+" "+(ok?"✓":"✕")+'</span>';
+  }).join("");
+}
+function freshClass(v){return v>=75?"":(v>=45?"low":"crit");}
+function renderCards(){
+  var list=facilities.filter(function(f){
+    if(activeFilter==="all") return true;
+    if(activeFilter==="waterfail") return !f.checks.water;
+    if(activeFilter==="overdue") return f.hoursAgo>72;
+    return statusOf(f)===activeFilter;
+  });
+  var box=document.getElementById("cards");
+  if(!list.length){box.innerHTML='<div class="empty">No sample facilities match this filter.</div>';return;}
+  box.innerHTML=list.map(function(f){
+    var s=statusOf(f);
+    return '<button class="fac-card" data-open="'+f.id+'" aria-label="View '+esc(f.name)+'">'
+      +'<span class="fac-top"><span><h3>'+esc(f.name)+'</h3>'
+      +'<span class="fac-meta">'+esc(f.type)+' · '+esc(f.zone)+' Kolkata · Open '+esc(f.open)+'</span></span>'
+      +(f.pending?'<span class="pill pending">In review</span>':'<span class="pill '+s+'">'+statusLabel(s)+'</span>')
+      +'</span>'
+      +'<span class="checks">'+checksHtml(f)+'</span>'
+      +'<span class="fresh-row"><span class="fresh-when">Freshness</span>'
+      +'<span class="fresh-bar '+freshClass(f.freshness)+'"><i style="width:'+f.freshness+'%"></i></span>'
+      +'<span class="fresh-num">'+f.freshness+'/100</span>'
+      +'<span class="fresh-when">Verified '+agoText(f.hoursAgo)+'</span></span>'
+      +'</button>';
+  }).join("");
+  box.querySelectorAll("[data-open]").forEach(function(b){
+    b.addEventListener("click",function(){openFacility(+b.dataset.open);});
+  });
+}
+function renderPins(){
+  var map=document.getElementById("map");
+  map.querySelectorAll(".pin").forEach(function(p){p.remove();});
+  facilities.forEach(function(f){
+    var s=statusOf(f);
+    var b=document.createElement("button");
+    b.className="pin "+s;
+    b.style.left=f.x+"%"; b.style.top=f.y+"%";
+    b.setAttribute("aria-label",f.name+", "+statusLabel(s));
+    b.innerHTML='<span class="tip">'+esc(f.area)+' · '+f.freshness+'/100</span><span class="dot"><i>'+f.id+'</i></span>';
+    b.addEventListener("click",function(){openFacility(f.id);});
+    map.appendChild(b);
+  });
+}
+
+/* ---------- Facility detail sheet ---------- */
+var sheetBack=document.getElementById("sheetBack");
+function openFacility(id){
+  var f=facilities.filter(function(x){return x.id===id;})[0];
+  if(!f) return;
+  var s=statusOf(f);
+  var repairHtml = f.repair
+    ? '<div class="detail-cell"><small>Open repair ticket</small><b>'+esc(f.repair.issue)+'</b>'
+      +'<div style="font-size:12.5px;color:var(--muted);font-weight:700;margin-top:3px">Open '+f.repair.hoursOpen+'h · SLA '+f.repair.sla+'h'
+      +(f.repair.hoursOpen>f.repair.sla?' · <span style="color:var(--coral)">SLA breached by '+(f.repair.hoursOpen-f.repair.sla)+'h</span>':' · within SLA')
+      +'</div></div>'
+    : '<div class="detail-cell"><small>Open repair ticket</small><b>None</b></div>';
+  document.getElementById("sheetBody").innerHTML =
+    '<button class="close" id="sheetClose" aria-label="Close">✕</button>'
+    +'<span class="pill '+(f.pending?"pending":s)+'">'+(f.pending?"Verification in human review":statusLabel(s))+'</span>'
+    +'<h2 style="margin-top:10px">'+esc(f.name)+'</h2>'
+    +'<p style="color:var(--muted);font-weight:600;font-size:14px;margin-top:5px">'+esc(f.type)+' · '+esc(f.zone)+' Kolkata · Sample facility</p>'
+    +'<div class="checks" style="margin-top:16px">'+checksHtml(f)+'</div>'
+    +'<div class="fresh-row" style="border-top:none;padding-top:2px"><span class="fresh-when">Freshness score</span>'
+    +'<span class="fresh-bar '+freshClass(f.freshness)+'"><i style="width:'+f.freshness+'%"></i></span>'
+    +'<span class="fresh-num">'+f.freshness+'/100</span><span class="fresh-when">Verified '+agoText(f.hoursAgo)+'</span></div>'
+    +'<p style="color:var(--muted);font-size:13px;line-height:1.55;margin-top:8px">Freshness falls as time passes since the last approved verification. Below 45, the listing is treated as stale and a recheck is requested automatically.</p>'
+    +'<div class="detail-grid">'
+    +'<div class="detail-cell"><small>Open hours</small><b>'+esc(f.open)+'</b></div>'
+    +'<div class="detail-cell"><small>Attendant</small><b>'+esc(f.attendant)+'</b></div>'
+    +'<div class="detail-cell"><small>Fee</small><b>'+esc(f.fee)+'</b></div>'
+    +repairHtml
+    +'</div>'
+    +'<div class="section-label">Verification history</div>'
+    +'<ul class="timeline">'+f.history.map(function(h){
+        return '<li><span class="t-dot '+(h[0]==="bad"?"bad":h[0]==="warn"?"warn":"")+'"></span><span>'+esc(h[1])+'<time>'+esc(h[2])+'</time></span></li>';
+      }).join("")+'</ul>'
+    +'<button class="btn btn-teal" id="sheetVerify" style="width:100%;justify-content:center;padding:15px">Verify this facility now</button>';
+  sheetBack.classList.add("open");
+  document.getElementById("sheetClose").addEventListener("click",closeSheet);
+  document.getElementById("sheetVerify").addEventListener("click",function(){
+    closeSheet(); selectVerifyFacility(f.id); showTab("verify");
+    document.querySelector(".tabs").scrollIntoView({behavior:"smooth"});
+  });
+}
+function closeSheet(){sheetBack.classList.remove("open");}
+sheetBack.addEventListener("click",function(e){if(e.target===sheetBack)closeSheet();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
+
+/* ---------- Verify flow ---------- */
+var PHOTOS=[
+  {key:"tap",cap:"Tap and basin",scene:'<svg class="scene" viewBox="0 0 200 130" role="img" aria-label="Illustration of a tap over a basin"><rect width="200" height="130" fill="#DDF0EA"/><rect x="0" y="88" width="200" height="42" fill="#BFE0D5"/><path d="M60 88 q40 26 80 0 l-8 18 q-32 12 -64 0 z" fill="#FFFFFF" stroke="#0B7A67" stroke-width="3"/><path d="M100 30 v22 M100 52 q0 10 14 10 h6" fill="none" stroke="#54685F" stroke-width="7" stroke-linecap="round"/><rect x="88" y="22" width="24" height="10" rx="4" fill="#0B7A67"/><path d="M122 70 q4 7 0 11 q-4-4 0-11" fill="#2E9BC6"/><path d="M122 84 q4 7 0 11 q-4-4 0-11" fill="#2E9BC6" opacity=".6"/></svg>'},
+  {key:"lock",cap:"Door and lock",scene:'<svg class="scene" viewBox="0 0 200 130" role="img" aria-label="Illustration of a cubicle door with a lock"><rect width="200" height="130" fill="#E7EFEA"/><rect x="58" y="8" width="84" height="122" rx="6" fill="#0B7A67"/><rect x="70" y="22" width="60" height="40" rx="4" fill="#128A6E"/><rect x="112" y="70" width="26" height="16" rx="4" fill="#FFD9A8" stroke="#9A6706" stroke-width="2"/><circle cx="125" cy="78" r="3.5" fill="#9A6706"/><circle cx="76" cy="78" r="4" fill="#FFD9A8"/></svg>'},
+  {key:"light",cap:"Light and interior",scene:'<svg class="scene" viewBox="0 0 200 130" role="img" aria-label="Illustration of a lit interior with a ceiling light"><rect width="200" height="130" fill="#FBF0D7"/><path d="M100 8 v18" stroke="#54685F" stroke-width="4"/><circle cx="100" cy="42" r="15" fill="#FFD166" stroke="#9A6706" stroke-width="3"/><path d="M70 30 l-12-10 M130 30 l12-10 M100 66 v14 M76 58 l-11 9 M124 58 l11 9" stroke="#E9B44C" stroke-width="4" stroke-linecap="round"/><rect x="30" y="98" width="140" height="32" fill="#E7D9B8"/><rect x="82" y="84" width="36" height="22" rx="8" fill="#FFFFFF" stroke="#9A6706" stroke-width="2.5"/></svg>'}
+];
+var verifyState={facilityId:2,photo:null,uploadUrl:null,uploadName:"",
+  toggles:{water:false,light:true,lock:true,clean:true},running:false};
+
+function buildVerify(){
+  var opts=facilities.map(function(f){
+    return '<option value="'+f.id+'"'+(f.id===verifyState.facilityId?" selected":"")+'>'+esc(f.name)+' · freshness '+f.freshness+'/100</option>';
+  }).join("");
+  var tiles=PHOTOS.map(function(p){
+    return '<button class="photo-tile" data-photo="'+p.key+'" aria-pressed="'+(verifyState.photo===p.key)+'">'
+      +'<span class="tick">✓</span>'+p.scene+'<span class="cap">'+p.cap+'</span></button>';
+  }).join("");
+  var toggles=CHECKS.map(function(c){
+    var on=verifyState.toggles[c.key];
+    var desc={water:"Water flows from the tap",light:"Interior light switches on",lock:"Cubicle lock closes fully",clean:"Floor and seat visibly clean"}[c.key];
+    return '<div class="toggle-row"><span class="t-ic">'+icon(c.icon,18)+'</span>'
+      +'<span><b>'+c.label+'</b><small>'+desc+'</small></span>'
+      +'<span class="switch-label" id="swl-'+c.key+'" style="color:'+(on?"var(--green)":"var(--coral)")+'">'+(on?"Pass":"Fail")+'</span>'
+      +'<button class="switch" role="switch" aria-checked="'+on+'" aria-label="'+c.label+'" data-toggle="'+c.key+'"></button></div>';
+  }).join("");
+  document.getElementById("view-verify").innerHTML =
+    '<div class="panel"><h2>Verify a facility</h2>'
+    +'<p class="sub">This is the exact flow a trained verifier or facility attendant would use. Pick a sample facility, add photo evidence, record what you observe, and watch the AI screening and human review queue work. Nothing here is published automatically.</p>'
+    +'<div class="step"><span class="step-num">1</span><div class="step-body"><h3>Choose the facility</h3>'
+    +'<p class="hint">Start with Park Street Metro, where the tap is currently reported dry. Or load a ready-made scenario:</p>'
+    +'<select class="fac-select" id="facSelect" aria-label="Choose facility">'+opts+'</select>'
+    +'<div class="presets"><button class="preset" data-preset="dry">Scenario: dry tap</button>'
+    +'<button class="preset" data-preset="lock">Scenario: broken lock</button>'
+    +'<button class="preset" data-preset="allgood">Scenario: all working</button></div>'
+    +'</div></div>'
+    +'<div class="step"><span class="step-num">2</span><div class="step-body"><h3>Add photo evidence</h3>'
+    +'<p class="hint">Select a sample photo, or upload your own. Uploaded photos stay in your browser and are never sent anywhere in this demo.</p>'
+    +'<div class="photo-grid">'+tiles+'</div>'
+    +'<div class="upload-row"><label class="upload-btn" for="photoUpload">'
+    +icon('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',16)
+    +'Upload a photo</label><input type="file" id="photoUpload" accept="image/*" hidden>'
+    +'<span class="upload-name" id="uploadName"></span></div>'
+    +'<div class="preview" id="preview" style="display:none"><span class="scan-tag">AI screening</span><div class="scanline"></div><div id="previewInner"></div></div>'
+    +'</div></div>'
+    +'<div class="step"><span class="step-num">3</span><div class="step-body"><h3>Record what you observe</h3>'
+    +'<p class="hint">Your on-site observation is compared against the AI reading of the photo. A mismatch sends the report to a human with higher priority.</p>'
+    +'<div class="toggle-list">'+toggles+'</div>'
+    +'</div></div>'
+    +'<div class="privacy">'+icon('<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/>',20)
+    +'<span><b>Privacy by design.</b> No faces: photos are screened for people before anything else, and any image containing a face is rejected. No personal data is collected from users of the facility. Every report goes to human review before it is published.</span></div>'
+    +'<div class="run-row"><button class="btn btn-teal" id="runBtn">Run AI screening</button>'
+    +'<span class="form-error" id="formError">Select or upload a photo first, so the AI has evidence to screen.</span></div>'
+    +'<div class="analysis" id="analysis" aria-live="polite"></div>'
+    +'</div>';
+  wireVerify();
+}
+function selectVerifyFacility(id){
+  verifyState.facilityId=id;
+  var f=facilities.filter(function(x){return x.id===id;})[0];
+  if(f) verifyState.toggles={water:f.checks.water,light:f.checks.light,lock:f.checks.lock,clean:f.checks.clean};
+  buildVerify();
+}
+function wireVerify(){
+  document.getElementById("facSelect").addEventListener("change",function(e){
+    selectVerifyFacility(+e.target.value);
+  });
+  document.querySelectorAll("[data-preset]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var p=b.dataset.preset;
+      if(p==="dry"){verifyState.facilityId=2;verifyState.toggles={water:false,light:true,lock:true,clean:true};verifyState.photo="tap";}
+      if(p==="lock"){verifyState.facilityId=3;verifyState.toggles={water:true,light:true,lock:false,clean:true};verifyState.photo="lock";}
+      if(p==="allgood"){verifyState.facilityId=1;verifyState.toggles={water:true,light:true,lock:true,clean:true};verifyState.photo="light";}
+      verifyState.uploadUrl=null;verifyState.uploadName="";
+      buildVerify(); showPreview();
+    });
+  });
+  document.querySelectorAll("[data-photo]").forEach(function(b){
+    b.addEventListener("click",function(){
+      verifyState.photo=b.dataset.photo;verifyState.uploadUrl=null;verifyState.uploadName="";
+      document.querySelectorAll("[data-photo]").forEach(function(x){
+        x.setAttribute("aria-pressed",x.dataset.photo===verifyState.photo?"true":"false");
+      });
+      document.getElementById("uploadName").textContent="";
+      document.getElementById("formError").classList.remove("show");
+      showPreview();
+    });
+  });
+  document.getElementById("photoUpload").addEventListener("change",function(e){
+    var file=e.target.files && e.target.files[0];
+    if(!file) return;
+    verifyState.photo="upload"; verifyState.uploadName=file.name;
+    verifyState.uploadUrl=URL.createObjectURL(file);
+    document.querySelectorAll("[data-photo]").forEach(function(x){x.setAttribute("aria-pressed","false");});
+    document.getElementById("uploadName").textContent=file.name;
+    document.getElementById("formError").classList.remove("show");
+    showPreview();
+  });
+  document.querySelectorAll("[data-toggle]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var k=b.dataset.toggle;
+      verifyState.toggles[k]=!verifyState.toggles[k];
+      b.setAttribute("aria-checked",verifyState.toggles[k]?"true":"false");
+      var lab=document.getElementById("swl-"+k);
+      lab.textContent=verifyState.toggles[k]?"Pass":"Fail";
+      lab.style.color=verifyState.toggles[k]?"var(--green)":"var(--coral)";
+    });
+  });
+  document.getElementById("runBtn").addEventListener("click",runAnalysis);
+}
+function showPreview(){
+  var prev=document.getElementById("preview"), inner=document.getElementById("previewInner");
+  if(!verifyState.photo){prev.style.display="none";return;}
+  prev.style.display="block";
+  if(verifyState.photo==="upload" && verifyState.uploadUrl){
+    inner.innerHTML='<img src="'+verifyState.uploadUrl+'" alt="Your uploaded facility photo">';
+  }else{
+    var p=PHOTOS.filter(function(x){return x.key===verifyState.photo;})[0];
+    inner.innerHTML='<div class="scene-wrap">'+(p?p.scene:"")+'</div>';
+  }
+}
+var SCAN_STEPS=[
+  "Screening photo for faces and personal data",
+  "Reading tap fixture and water flow cues",
+  "Assessing light level and fixture state",
+  "Checking lock hardware and door closure",
+  "Scoring visible cleanliness",
+  "Comparing AI reading with your observation"
+];
+function confidenceFor(facId,key,pass){
+  var seed=facId*31+key.length*17+key.charCodeAt(0)*7;
+  return pass ? 89+(seed%9) : 83+(seed%11);
+}
+function runAnalysis(){
+  if(verifyState.running) return;
+  if(!verifyState.photo){
+    document.getElementById("formError").classList.add("show");
+    document.querySelector(".photo-grid").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  verifyState.running=true;
+  var btn=document.getElementById("runBtn");
+  btn.disabled=true; btn.textContent="Screening in progress";
+  var prev=document.getElementById("preview");
+  prev.classList.add("scanning");
+  var box=document.getElementById("analysis");
+  box.classList.add("show");
+  box.innerHTML='<h3>'+icon('<path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4L12 3z"/>',18)
+    +'AI screening</h3><ul class="scan-steps">'
+    +SCAN_STEPS.map(function(s,i){return '<li data-step="'+i+'"><span class="s-ic"></span>'+s+'</li>';}).join("")
+    +'</ul>';
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+  var i=0;
+  function next(){
+    if(i>0){
+      var done=box.querySelector('[data-step="'+(i-1)+'"]');
+      done.classList.remove("doing"); done.classList.add("done");
+      done.querySelector(".s-ic").textContent="✓";
+    }
+    if(i>=SCAN_STEPS.length){finishAnalysis();return;}
+    box.querySelector('[data-step="'+i+'"]').classList.add("doing");
+    i++; setTimeout(next,620);
+  }
+  next();
+}
+function finishAnalysis(){
+  var f=facilities.filter(function(x){return x.id===verifyState.facilityId;})[0];
+  var prev=document.getElementById("preview");
+  prev.classList.remove("scanning");
+  var results=CHECKS.map(function(c){
+    var pass=verifyState.toggles[c.key];
+    return {check:c,pass:pass,conf:confidenceFor(f.id,c.key,pass)};
+  });
+  var fails=results.filter(function(r){return !r.pass;});
+  var allPass=fails.length===0;
+  var avgConf=Math.round(results.reduce(function(a,r){return a+r.conf;},0)/results.length);
+  var oldFresh=f.freshness;
+  var newFresh=allPass?98:91;
+  /* Update demo state: public status stays until a human approves */
+  f.pending=true; f.freshness=newFresh; f.hoursAgo=0;
+  f.history.unshift([allPass?"ok":"bad",
+    (allPass?"Verification submitted: all four checks passed. Awaiting human review before publishing."
+            :"Verification submitted: "+fails.map(function(r){return r.check.label.toLowerCase();}).join(", ")+" failed. Awaiting human review."),
+    "Just now"]);
+  var verdictText=allPass?"Likely safe: all checks pass"
+    :"Flagged: "+fails.map(function(r){return r.check.label.toLowerCase();}).join(", ")+" failing";
+  reviewQueue.unshift({facility:f.name,verdict:verdictText,confidence:avgConf,waiting:"Just now",state:"Awaiting human review"});
+  var notes={
+    water:{pass:"Tap fixture detected, water flow cues present",fail:"Tap fixture detected, no water flow cues"},
+    light:{pass:"Light fixture on, interior brightness adequate",fail:"Interior brightness below safe threshold"},
+    lock:{pass:"Lock hardware present and engaged",fail:"Lock hardware damaged or not engaging"},
+    clean:{pass:"Floor and seat surfaces visibly clean",fail:"Visible soiling on floor or seat surfaces"}
+  };
+  var rows=results.map(function(r){
+    return '<div class="result-row '+(r.pass?"pass":"fail")+'"><span class="r-ic">'+icon(r.check.icon,17)+'</span>'
+      +'<span><b>'+r.check.label+': '+(r.pass?"Pass":"Fail")+'</b><span class="r-note">'+notes[r.check.key][r.pass?"pass":"fail"]+'</span></span>'
+      +'<span class="conf"><span class="conf-bar"><i style="width:'+r.conf+'%"></i></span><span>'+r.conf+'% conf.</span></span></div>';
+  }).join("");
+  var box=document.getElementById("analysis");
+  box.innerHTML='<div class="result-head"><div class="verdict"><h3>'+(allPass?"Likely safe. Ready for human review.":"Problem found. Flagged for repair and review.")+'</h3>'
+    +'<p>'+esc(f.name)+'. AI screening found no faces and no personal data in the photo. '
+    +(allPass?"All four checks pass, matching your observation."
+             :"The failing checks match your observation, so a repair ticket will be raised once a reviewer confirms.")
+    +' Overall AI confidence '+avgConf+'%.</p></div>'
+    +'<div class="fresh-jump"><small>Freshness score</small><div class="nums">'+oldFresh+' → <span class="new">'+newFresh+'</span></div>'
+    +'<small style="text-transform:none;letter-spacing:0;font-size:11.5px">Last verified: just now</small></div></div>'
+    +'<div class="result-rows">'+rows+'</div>'
+    +'<div class="queue-state">'+icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',20)
+    +'<span><b>Human review queue: position 1 of '+reviewQueue.length+'.</b> The public listing for this facility stays unchanged until a trained reviewer approves this report. Target review time is under 4 hours. This is the governance step that keeps AI errors from becoming public facts.</span></div>'
+    +'<div class="result-actions"><button class="btn btn-teal" id="resDash">See it in the municipal dashboard</button>'
+    +'<button class="btn btn-soft" id="resAgain">Verify another facility</button></div>';
+  verifyState.running=false;
+  var btn=document.getElementById("runBtn");
+  btn.disabled=false; btn.textContent="Run AI screening again";
+  renderAll();
+  document.getElementById("resDash").addEventListener("click",function(){
+    showTab("dashboard"); document.querySelector(".tabs").scrollIntoView({behavior:"smooth"});
+  });
+  document.getElementById("resAgain").addEventListener("click",function(){
+    buildVerify(); document.querySelector(".tabs").scrollIntoView({behavior:"smooth"});
+  });
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+/* ---------- Municipal dashboard ---------- */
+function renderDashboard(){
+  var total=facilities.length;
+  var safe=facilities.filter(function(f){return statusOf(f)==="safe";}).length;
+  var attention=facilities.filter(function(f){return statusOf(f)==="attention";}).length;
+  var overdue=facilities.filter(function(f){return f.hoursAgo>72;}).length;
+  var breaches=facilities.filter(function(f){return f.repair && f.repair.hoursOpen>f.repair.sla;});
+  var avgFresh=Math.round(facilities.reduce(function(a,f){return a+f.freshness;},0)/total);
+  var zones={};
+  facilities.forEach(function(f){
+    if(!zones[f.zone]) zones[f.zone]={sum:0,n:0};
+    zones[f.zone].sum+=f.freshness; zones[f.zone].n++;
+  });
+  var zoneRows=Object.keys(zones).sort().map(function(z){
+    var v=Math.round(zones[z].sum/zones[z].n);
+    return '<div class="zone-row"><span>'+esc(z)+'</span><span class="zone-bar"><i style="width:'+v+'%"></i></span><span class="z-val">'+v+'/100</span></div>';
+  }).join("");
+  var overdueRows=facilities.filter(function(f){return f.hoursAgo>72;}).map(function(f){
+    return '<div class="alert-row warn"><span class="a-ic">'+icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',18)+'</span>'
+      +'<span><b>'+esc(f.name)+'</b><small>Last verified '+agoText(f.hoursAgo)+' · freshness '+f.freshness+'/100 · recheck requested automatically</small></span>'
+      +'<span class="a-tag pill overdue">Overdue</span></div>';
+  }).join("") || '<p class="sub">No overdue facilities. Every sample facility has a recent verification.</p>';
+  var breachRows=breaches.map(function(f){
+    return '<div class="alert-row bad"><span class="a-ic">'+icon('<path d="M12 4L2.5 20h19L12 4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r="1" fill="currentColor"/>',18)+'</span>'
+      +'<span><b>'+esc(f.name)+'</b><small>'+esc(f.repair.issue)+' · open '+f.repair.hoursOpen+'h against a '+f.repair.sla+'h SLA</small></span>'
+      +'<span class="a-tag pill attention">+'+(f.repair.hoursOpen-f.repair.sla)+'h over</span></div>';
+  }).join("") || '<p class="sub">No SLA breaches. All open repairs are inside their target time.</p>';
+  var queueRows=reviewQueue.map(function(q,i){
+    return '<div class="alert-row ai"><span class="a-ic">'+icon('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',18)+'</span>'
+      +'<span><b>'+esc(q.facility)+'</b><small>'+esc(q.verdict)+' · AI confidence '+q.confidence+'% · waiting '+esc(q.waiting)+'</small></span>'
+      +'<span class="a-tag pill pending">#'+(i+1)+' in queue</span></div>';
+  }).join("");
+  document.getElementById("view-dashboard").innerHTML =
+    '<div class="kpis">'
+    +'<div class="kpi"><div class="k-num">'+total+'</div><div class="k-label">Sample facilities</div><div class="k-sub">Kolkata demo zone</div></div>'
+    +'<div class="kpi good"><div class="k-num">'+safe+'</div><div class="k-label">Verified safe</div><div class="k-sub">All four checks passing</div></div>'
+    +'<div class="kpi bad"><div class="k-num">'+attention+'</div><div class="k-label">Needs attention</div><div class="k-sub">At least one check failing</div></div>'
+    +'<div class="kpi warn"><div class="k-num">'+overdue+'</div><div class="k-label">Overdue checks</div><div class="k-sub">Not verified in 72h</div></div>'
+    +'<div class="kpi bad"><div class="k-num">'+breaches.length+'</div><div class="k-label">SLA breaches</div><div class="k-sub">Repairs past 48h target</div></div>'
+    +'<div class="kpi ai"><div class="k-num">'+avgFresh+'</div><div class="k-label">Avg freshness</div><div class="k-sub">'+reviewQueue.length+' reports in human review</div></div>'
+    +'</div>'
+    +'<div class="dash-grid">'
+    +'<div class="panel" style="margin:0"><h2 style="font-size:19px">Freshness by zone</h2>'
+    +'<p class="sub">Average freshness score of sample facilities. Low zones get verifier visits first.</p>'
+    +'<div style="margin-top:10px">'+zoneRows+'</div></div>'
+    +'<div class="panel" style="margin:0"><h2 style="font-size:19px">Human review queue</h2>'
+    +'<p class="sub">AI screens, humans decide. Nothing publishes from this queue without approval.</p>'
+    +'<div style="margin-top:6px">'+queueRows+'</div></div>'
+    +'<div class="panel" style="margin:0"><h2 style="font-size:19px">Overdue facilities</h2>'
+    +'<p class="sub">No approved verification in the last 72 hours. Listings are shown as stale to the public.</p>'
+    +'<div style="margin-top:6px">'+overdueRows+'</div></div>'
+    +'<div class="panel" style="margin:0"><h2 style="font-size:19px">SLA breaches</h2>'
+    +'<p class="sub">Repair tickets open beyond the 48 hour target, escalated to the responsible agency.</p>'
+    +'<div style="margin-top:6px">'+breachRows+'</div></div>'
+    +'</div>'
+    +'<div class="how">'
+    +'<div class="panel"><div class="h-num">01</div><h3>Verify on site</h3><p>A trained verifier or attendant photographs the tap, lock and light, and records four simple checks. No faces, no personal data.</p></div>'
+    +'<div class="panel"><div class="h-num">02</div><h3>AI screens, human approves</h3><p>AI reads the photo, scores each check with a confidence level, and flags mismatches. A human reviewer approves before anything goes public.</p></div>'
+    +'<div class="panel"><div class="h-num">03</div><h3>Freshness drives action</h3><p>Scores decay with time, stale listings trigger rechecks, and failed checks become repair tickets with a 48 hour SLA the municipality can be held to.</p></div>'
+    +'</div>';
+  document.getElementById("tabQueueCount").textContent=reviewQueue.length;
+  document.getElementById("tabFacCount").textContent=total;
+}
+
+/* ---------- Footer + init ---------- */
+document.getElementById("pageFoot").innerHTML =
+  '<b>SheSafe Verify</b> · NeuraViz AI Challenge 2026-27, Stage 4 final demo by Dibakar Bala, IIM Bangalore.<br>'
+  +'Demo notice: all facilities, statuses, scores and queue entries on this page are sample data for demonstration. '
+  +'This demo does not claim live coverage of any real facility. Privacy: no faces, no personal data, human review before publish. '
+  +'Evidence: water difficulty associated with water-based toilet use, OR 1.72, 310-household panel across Kenya, Peru and South Africa.';
+
+function renderAll(){renderFilters();renderCards();renderPins();renderDashboard();}
+buildVerify();
+renderAll();
+</script>
+</body>
+</html>
