@@ -78,7 +78,7 @@
     var all = evals();
     document.getElementById("listNote").textContent = list.length + " of " + all.length +
       " facilities · " + all.filter(function (e) { return e.band === "verified"; }).length +
-       in verified freshness band · " + all.filter(function (e) { return e.faults.length; }).length + " with an open fault";
+      " in verified freshness band · " + all.filter(function (e) { return e.faults.length; }).length + " with an open fault";
     document.getElementById("countFacilities").textContent = all.length;
     document.getElementById("mapCount").textContent = list.length + " shown";
   }
